@@ -1,0 +1,130 @@
+workflows:
+
+  # ──────────────────────────────────────────────
+  # TestFlight — каждый пуш в main
+  # ──────────────────────────────────────────────
+  ios-testflight:
+    name: iOS → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: TurboHenSprint_ASC   # имя ключа из Codemagic → Integrations
+
+    environment:
+      groups:
+        - code-signing                         # содержит CERTIFICATE_PRIVATE_KEY
+      xcode: latest
+      vars:
+        BUNDLE_ID: com.turbohensprint.turbohensprintgame
+        APP_STORE_APPLE_ID: "6790310643"
+        XCODE_PROJECT: TurboHenSprint.xcodeproj
+        XCODE_SCHEME: TurboHenSprint
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+
+    scripts:
+
+      - name: Set build number from Codemagic counter
+        script: |
+          agvtool new-version -all $BUILD_NUMBER
+
+      - name: Fetch signing certificates & provisioning profiles
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --platform IOS \
+            --create
+          keychain add-certificates
+
+      - name: Apply profiles to Xcode project
+        script: |
+          xcode-project use-profiles \
+            --project "$XCODE_PROJECT"
+
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme  "$XCODE_SCHEME"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false   # true — автосабмит в TF (требует заполненного Test Info)
+        submit_to_app_store: false
+
+
+  # ──────────────────────────────────────────────
+  # App Store — ручной запуск (release)
+  # ──────────────────────────────────────────────
+  ios-appstore:
+    name: iOS → App Store
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: TurboHenSprint_ASC
+
+    environment:
+      groups:
+        - code-signing
+      xcode: latest
+      vars:
+        BUNDLE_ID: com.turbohensprint.turbohensprintgame
+        APP_STORE_APPLE_ID: "6790310643"
+        XCODE_PROJECT: TurboHenSprint.xcodeproj
+        XCODE_SCHEME: TurboHenSprint
+
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "release-*"
+          include: true
+
+    scripts:
+
+      - name: Set build number from tag
+        script: |
+          agvtool new-version -all $BUILD_NUMBER
+
+      - name: Fetch signing certificates & provisioning profiles
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --platform IOS \
+            --create
+          keychain add-certificates
+
+      - name: Apply profiles to Xcode project
+        script: |
+          xcode-project use-profiles \
+            --project "$XCODE_PROJECT"
+
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme  "$XCODE_SCHEME"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: true    # сабмит напрямую в App Store Review
