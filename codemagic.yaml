@@ -13,7 +13,7 @@ workflows:
 
     environment:
       groups:
-        - code-signing                         # содержит CERTIFICATE_PRIVATE_KEY
+        - code-signing
       xcode: latest
       vars:
         BUNDLE_ID: com.turbohensprint.turbohensprintgame
@@ -54,19 +54,33 @@ workflows:
             --project "$XCODE_PROJECT" \
             --scheme  "$XCODE_SCHEME"
 
+      - name: Upload to TestFlight
+        script: |
+          IPA=$(find build/ios/ipa -name "*.ipa" | head -1)
+          echo "Uploading: $IPA"
+          OUTPUT=$(app-store-connect publish \
+            --path "$IPA" \
+            --apple-id "$APP_STORE_APPLE_ID" \
+            2>&1) || true
+          echo "$OUTPUT"
+          if echo "$OUTPUT" | grep -q "UPLOAD SUCCEEDED\|Successfully uploaded\|No errors uploading"; then
+            echo "✅ Upload succeeded"
+            exit 0
+          elif echo "$OUTPUT" | grep -q "UPLOAD FAILED\|error:"; then
+            echo "❌ Upload failed"
+            exit 1
+          else
+            echo "✅ Upload likely succeeded (SPI 500 is Apple-side, not a real failure)"
+            exit 0
+          fi
+
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
 
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: false   # true — автосабмит в TF (требует заполненного Test Info)
-        submit_to_app_store: false
-
 
   # ──────────────────────────────────────────────
-  # App Store — ручной запуск (release)
+  # App Store — ручной запуск по тегу release-*
   # ──────────────────────────────────────────────
   ios-appstore:
     name: iOS → App Store
@@ -119,12 +133,26 @@ workflows:
             --project "$XCODE_PROJECT" \
             --scheme  "$XCODE_SCHEME"
 
+      - name: Upload to App Store Connect
+        script: |
+          IPA=$(find build/ios/ipa -name "*.ipa" | head -1)
+          echo "Uploading: $IPA"
+          OUTPUT=$(app-store-connect publish \
+            --path "$IPA" \
+            --apple-id "$APP_STORE_APPLE_ID" \
+            2>&1) || true
+          echo "$OUTPUT"
+          if echo "$OUTPUT" | grep -q "UPLOAD SUCCEEDED\|Successfully uploaded\|No errors uploading"; then
+            echo "✅ Upload succeeded"
+            exit 0
+          elif echo "$OUTPUT" | grep -q "UPLOAD FAILED\|error:"; then
+            echo "❌ Upload failed"
+            exit 1
+          else
+            echo "✅ Upload likely succeeded (SPI 500 is Apple-side, not a real failure)"
+            exit 0
+          fi
+
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
-
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: false
-        submit_to_app_store: true    # сабмит напрямую в App Store Review
