@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Combine
 
 /// The single source of truth for the whole app. Owns daily goals, currency,
@@ -22,6 +23,10 @@ final class AppModel: ObservableObject {
     @Published var unlocked: Set<String> = ["hen_run"]
     @Published var selectedHen: String = "hen_run"
     @Published var newlyUnlocked: HenReward? = nil
+
+    // Profile avatar photo (camera or library) — file lives in Documents,
+    // only the path is persisted.
+    @Published var customAvatarPath: String? = nil
 
     // Live device steps (not persisted, merged into the steps goal)
     @Published var deviceSteps: Int = 0
@@ -136,6 +141,31 @@ final class AppModel: ObservableObject {
     }
 
     func dismissUnlock() { newlyUnlocked = nil }
+
+    // MARK: - Avatar photo
+
+    private static let avatarKey = "ths.customAvatarPath"
+
+    func setCustomAvatar(_ image: UIImage) {
+        guard let data = image.jpegData(compressionQuality: 0.85) else { return }
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("profile_avatar.jpg")
+        do {
+            try data.write(to: url, options: .atomic)
+            customAvatarPath = url.path
+            store.set(url.path, forKey: Self.avatarKey)
+        } catch {
+            #if DEBUG
+            print("[app.model] failed to save avatar: \(error)")
+            #endif
+        }
+    }
+
+    func clearCustomAvatar() {
+        if let path = customAvatarPath { try? FileManager.default.removeItem(atPath: path) }
+        customAvatarPath = nil
+        store.removeObject(forKey: Self.avatarKey)
+    }
 
     func resetProgress() {
         goals = Catalog.defaultGoals()
@@ -305,5 +335,9 @@ final class AppModel: ObservableObject {
         remindersOn = snap.remindersOn
         currentDayKey = snap.currentDayKey
         lastActiveDayKey = snap.lastActiveDayKey
+
+        if let path = store.string(forKey: Self.avatarKey), FileManager.default.fileExists(atPath: path) {
+            customAvatarPath = path
+        }
     }
 }

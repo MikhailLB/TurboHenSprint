@@ -1,10 +1,17 @@
 import SwiftUI
 
 struct LoadingView: View {
+    /// Real pipeline progress (0...1) — driven by `LaneRouter.decide`'s
+    /// milestones, NOT a fixed-duration animation. A timer-based fill can
+    /// only ever coincidentally match how long the network/attribution work
+    /// actually takes; this can't finish before or noticeably after it,
+    /// because it only reaches 1 when the router says the destination is
+    /// actually ready.
+    var progress: Double
     var onFinished: () -> Void
 
-    @State private var progress: CGFloat = 0
     @State private var appeared = false
+    @State private var hasFinished = false
 
     var body: some View {
         GeometryReader { geo in
@@ -45,11 +52,11 @@ struct LoadingView: View {
                         LoadingDots()
                     }
 
-                    LoadingBar(progress: progress)
+                    LoadingBar(progress: CGFloat(progress))
                         .frame(height: 14)
                         .frame(maxWidth: min(geo.size.width - 72, 400))
 
-                    Text("\(Int(progress * 100))%")
+                    Text("\(Int(progress.clamped01 * 100))%")
                         .font(Theme.body(14))
                         .foregroundStyle(.white.opacity(0.75))
                 }
@@ -62,8 +69,19 @@ struct LoadingView: View {
         .ignoresSafeArea()
         .onAppear {
             withAnimation(.easeOut(duration: 0.4)) { appeared = true }
-            withAnimation(.easeInOut(duration: 2.3)) { progress = 1 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { onFinished() }
+        }
+        // Fires exactly once, exactly when the router reports the
+        // destination is ready — never on a timer, so it can't fire before
+        // or long after that moment.
+        .onChange(of: progress) { _, value in
+            guard value >= 1, !hasFinished else { return }
+            hasFinished = true
+            Task { @MainActor in
+                // Brief hold so the filled bar is actually visible on screen
+                // for a beat, rather than the screen changing the instant it fills.
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                onFinished()
+            }
         }
     }
 
@@ -91,6 +109,10 @@ struct LoadingView: View {
     }
 }
 
+private extension Double {
+    var clamped01: Double { min(max(self, 0), 1) }
+}
+
 // MARK: - Progress bar
 private struct LoadingBar: View {
     var progress: CGFloat
@@ -107,7 +129,12 @@ private struct LoadingBar: View {
                     ))
                     .frame(width: max(14, geo.size.width * progress))
                     .shadow(color: Theme.cyan.opacity(0.8), radius: 10)
-                    .animation(.easeInOut(duration: 0.1), value: progress)
+                    // Milestones arrive as discrete jumps (routing decided,
+                    // attribution resolved, config replied) — a longer
+                    // easeOut smooths each jump into a visible glide instead
+                    // of a snap, which is what "fills smoothly" means when
+                    // progress itself isn't a continuous time-based ramp.
+                    .animation(.easeOut(duration: 0.35), value: progress)
             }
         }
     }

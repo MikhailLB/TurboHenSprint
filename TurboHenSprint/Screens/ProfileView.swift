@@ -6,6 +6,9 @@ struct ProfileView: View {
     @EnvironmentObject private var model: AppModel
     @State private var showReset = false
     @State private var safariURL: URL? = nil
+    @State private var showAvatarOptions = false
+    @State private var showCamera = false
+    @State private var showLibraryPicker = false
 
     var body: some View {
         NavigationStack {
@@ -33,6 +36,30 @@ struct ProfileView: View {
                 SafariView(url: url)
                     .ignoresSafeArea()
             }
+            .sheet(isPresented: $showCamera) {
+                AvatarCameraPicker { image in
+                    model.setCustomAvatar(image)
+                    showCamera = false
+                }
+                .ignoresSafeArea()
+            }
+            .sheet(isPresented: $showLibraryPicker) {
+                AvatarLibraryPicker { image in
+                    model.setCustomAvatar(image)
+                    showLibraryPicker = false
+                }
+                .ignoresSafeArea()
+            }
+            .confirmationDialog("Profile Photo", isPresented: $showAvatarOptions, titleVisibility: .visible) {
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button("Take Photo") { showCamera = true }
+                }
+                Button("Choose from Library") { showLibraryPicker = true }
+                if model.customAvatarPath != nil {
+                    Button("Remove Photo", role: .destructive) { model.clearCustomAvatar() }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
         }
     }
 
@@ -49,8 +76,20 @@ struct ProfileView: View {
                     .offset(x: 70, y: -10)
 
                 Circle().fill(.white.opacity(0.2)).frame(width: 130, height: 130)
-                HenSprite(name: model.selectedHen).frame(height: 104)
+
+                if let path = model.customAvatarPath, let uiImage = UIImage(contentsOfFile: path) {
+                    Image(uiImage: uiImage)
+                        .resizable().scaledToFill()
+                        .frame(width: 104, height: 104)
+                        .clipShape(Circle())
+                        .overlay(Circle().stroke(.white, lineWidth: 3))
+                } else {
+                    HenSprite(name: model.selectedHen).frame(height: 104)
+                }
+
+                editAvatarBadge
             }
+            .onTapGesture { showAvatarOptions = true }
             Text("Turbo Runner").font(Theme.title(24)).foregroundStyle(.white)
             Text("Level \(model.level)").font(Theme.headline(16)).foregroundStyle(.white.opacity(0.9))
 
@@ -71,6 +110,17 @@ struct ProfileView: View {
                 .fill(Theme.candy)
                 .shadow(color: Theme.pink.opacity(0.35), radius: 20, y: 12)
         )
+    }
+
+    private var editAvatarBadge: some View {
+        ZStack {
+            Circle().fill(Theme.gold).frame(width: 32, height: 32)
+                .overlay(Circle().stroke(.white, lineWidth: 2))
+            Image(systemName: "camera.fill")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.white)
+        }
+        .offset(x: 42, y: 42)
     }
 
     // MARK: Stats grid

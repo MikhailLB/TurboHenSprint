@@ -6,12 +6,61 @@
 	objectVersion = 70;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		16EB1DA937C18A0E56F09997 /* NotificationService.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = BE3FA95B010871FBD5B90040 /* NotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2613E535464D113C59F854B3 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 69E48C62464DC6B20927785C /* FirebaseMessaging */; };
+		607750419DC291384EC015A2 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = A506884795A2CA36FF65B781 /* FirebaseMessaging */; };
+		F90E1059526E205C371ECCA1 /* AppsFlyerLib-Dynamic in Frameworks */ = {isa = PBXBuildFile; productRef = 3D01DFEE5EBBC8755813373A /* AppsFlyerLib-Dynamic */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4F6A3CAD3707644A7E82C6AA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 32137B7DA64A9EA092BA8421;
+			remoteInfo = NotificationService;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		32E5E5CA57433E4E22FB7676 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				16EB1DA937C18A0E56F09997 /* NotificationService.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		1A0000000000000000000005 /* TurboHenSprint.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TurboHenSprint.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE3FA95B010871FBD5B90040 /* NotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		1A0000000000000000000006 /* TurboHenSprint */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = TurboHenSprint; sourceTree = "<group>"; };
+		1A0000000000000000000006 /* TurboHenSprint */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = TurboHenSprint;
+			sourceTree = "<group>";
+		};
+		2CB7F4C1C3E90E7D33BA8162 /* NotificationService */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = NotificationService;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -19,6 +68,16 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F90E1059526E205C371ECCA1 /* AppsFlyerLib-Dynamic in Frameworks */,
+				607750419DC291384EC015A2 /* FirebaseMessaging in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2DCD95C1F970D36EB3468AE4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2613E535464D113C59F854B3 /* FirebaseMessaging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -30,6 +89,7 @@
 			children = (
 				1A0000000000000000000006 /* TurboHenSprint */,
 				1A0000000000000000000003 /* Products */,
+				2CB7F4C1C3E90E7D33BA8162 /* NotificationService */,
 			);
 			sourceTree = "<group>";
 		};
@@ -37,6 +97,7 @@
 			isa = PBXGroup;
 			children = (
 				1A0000000000000000000005 /* TurboHenSprint.app */,
+				BE3FA95B010871FBD5B90040 /* NotificationService.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -51,18 +112,47 @@
 				1A000000000000000000000D /* Sources */,
 				1A000000000000000000000E /* Frameworks */,
 				1A000000000000000000000F /* Resources */,
+				32E5E5CA57433E4E22FB7676 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A693476E5777501DF83F4157 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1A0000000000000000000006 /* TurboHenSprint */,
+			);
+			name = TurboHenSprint;
+			packageProductDependencies = (
+				3D01DFEE5EBBC8755813373A /* AppsFlyerLib-Dynamic */,
+				A506884795A2CA36FF65B781 /* FirebaseMessaging */,
+			);
+			productName = TurboHenSprint;
+			productReference = 1A0000000000000000000005 /* TurboHenSprint.app */;
+			productType = "com.apple.product-type.application";
+		};
+		32137B7DA64A9EA092BA8421 /* NotificationService */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2ED082666F2D8D6F4496683D /* Build configuration list for PBXNativeTarget "NotificationService" */;
+			buildPhases = (
+				1CDD6BE7835D2A203B7F69E2 /* Sources */,
+				2DCD95C1F970D36EB3468AE4 /* Frameworks */,
+				8BEB9906024F6BCC348DA442 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				1A0000000000000000000006 /* TurboHenSprint */,
+				2CB7F4C1C3E90E7D33BA8162 /* NotificationService */,
 			);
-			name = TurboHenSprint;
-			productName = TurboHenSprint;
-			productReference = 1A0000000000000000000005 /* TurboHenSprint.app */;
-			productType = "com.apple.product-type.application";
+			name = NotificationService;
+			packageProductDependencies = (
+				69E48C62464DC6B20927785C /* FirebaseMessaging */,
+			);
+			productName = NotificationService;
+			productReference = BE3FA95B010871FBD5B90040 /* NotificationService.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -89,17 +179,29 @@
 			);
 			mainGroup = 1A0000000000000000000002;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C4C54A1E61F03D769330DF97 /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Dynamic" */,
+				D0ADEFA80E0CC2CE44851C8A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			productRefGroup = 1A0000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				1A0000000000000000000004 /* TurboHenSprint */,
+				32137B7DA64A9EA092BA8421 /* NotificationService */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		1A000000000000000000000F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8BEB9906024F6BCC348DA442 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -116,7 +218,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1CDD6BE7835D2A203B7F69E2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A693476E5777501DF83F4157 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 32137B7DA64A9EA092BA8421 /* NotificationService */;
+			targetProxy = 4F6A3CAD3707644A7E82C6AA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		1A0000000000000000000009 /* Debug */ = {
@@ -243,52 +360,108 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TurboHenSprint.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = ZNXQN54PKV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-			INFOPLIST_FILE = Info.plist;
-			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-			LD_RUNPATH_SEARCH_PATHS = (
-				"$(inherited)",
-				"@executable_path/Frameworks",
-			);
-			MARKETING_VERSION = 1.0;
-			PRODUCT_BUNDLE_IDENTIFIER = com.turbohensprint.turbohensprintgame;
-			PRODUCT_NAME = "$(TARGET_NAME)";
-			SWIFT_EMIT_LOC_STRINGS = YES;
-			SWIFT_VERSION = 5.0;
-			TARGETED_DEVICE_FAMILY = "1,2";
-		};
-		name = Debug;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.turbohensprint.turbohensprintgame;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		1A000000000000000000000C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TurboHenSprint.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = ZNXQN54PKV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-			INFOPLIST_FILE = Info.plist;
-			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-			LD_RUNPATH_SEARCH_PATHS = (
-				"$(inherited)",
-				"@executable_path/Frameworks",
-			);
-			MARKETING_VERSION = 1.0;
-			PRODUCT_BUNDLE_IDENTIFIER = com.turbohensprint.turbohensprintgame;
-			PRODUCT_NAME = "$(TARGET_NAME)";
-			SWIFT_EMIT_LOC_STRINGS = YES;
-			SWIFT_VERSION = 5.0;
-			TARGETED_DEVICE_FAMILY = "1,2";
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.turbohensprint.turbohensprintgame;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
-		name = Release;
+		CB3EBA2720AD3A5A7684A30E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				DEVELOPMENT_TEAM = ZNXQN54PKV;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "NotificationService-Info.plist";
+				INFOPLIST_KEY_NSExtensionPointIdentifier = com.apple.usernotifications.service;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.turbohensprint.turbohensprintgame.NotificationService;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F8F089CE8EFB169E734494A6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				DEVELOPMENT_TEAM = ZNXQN54PKV;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "NotificationService-Info.plist";
+				INFOPLIST_KEY_NSExtensionPointIdentifier = com.apple.usernotifications.service;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.turbohensprint.turbohensprintgame.NotificationService;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
@@ -311,7 +484,53 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		2ED082666F2D8D6F4496683D /* Build configuration list for PBXNativeTarget "NotificationService" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CB3EBA2720AD3A5A7684A30E /* Debug */,
+				F8F089CE8EFB169E734494A6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C4C54A1E61F03D769330DF97 /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Dynamic" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/AppsFlyerSDK/AppsFlyerFramework-Dynamic";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.12.0;
+			};
+		};
+		D0ADEFA80E0CC2CE44851C8A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3D01DFEE5EBBC8755813373A /* AppsFlyerLib-Dynamic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4C54A1E61F03D769330DF97 /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Dynamic" */;
+			productName = "AppsFlyerLib-Dynamic";
+		};
+		69E48C62464DC6B20927785C /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D0ADEFA80E0CC2CE44851C8A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		A506884795A2CA36FF65B781 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D0ADEFA80E0CC2CE44851C8A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1A0000000000000000000001 /* Project object */;
 }
