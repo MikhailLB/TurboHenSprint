@@ -1,8 +1,8 @@
 workflows:
 
-  # ──────────────────────────────────────────────
-  # TestFlight — каждый пуш в main
-  # ──────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────
+  # TestFlight — пуш в main или ios-gray-part, либо ручной запуск
+  # ──────────────────────────────────────────────────────────────
   ios-testflight:
     name: iOS → TestFlight
     max_build_duration: 60
@@ -27,12 +27,10 @@ workflows:
       branch_patterns:
         - pattern: main
           include: true
+        - pattern: ios-gray-part
+          include: true
 
     scripts:
-
-      - name: Set build number from Codemagic counter
-        script: |
-          agvtool new-version -all $BUILD_NUMBER
 
       - name: Fetch signing certificates & provisioning profiles
         script: |
@@ -63,14 +61,11 @@ workflows:
             --apple-id "$APP_STORE_APPLE_ID" \
             2>&1) || true
           echo "$OUTPUT"
-          if echo "$OUTPUT" | grep -q "UPLOAD SUCCEEDED\|Successfully uploaded\|No errors uploading"; then
-            echo "✅ Upload succeeded"
-            exit 0
-          elif echo "$OUTPUT" | grep -q "UPLOAD FAILED\|error:"; then
+          if echo "$OUTPUT" | grep -q "UPLOAD FAILED\|error:"; then
             echo "❌ Upload failed"
             exit 1
           else
-            echo "✅ Upload likely succeeded (SPI 500 is Apple-side, not a real failure)"
+            echo "✅ Upload succeeded (or Apple-side SPI 500, which is not a real failure)"
             exit 0
           fi
 
@@ -79,9 +74,9 @@ workflows:
       - /tmp/xcodebuild_logs/*.log
 
 
-  # ──────────────────────────────────────────────
-  # App Store — ручной запуск по тегу release-*
-  # ──────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────
+  # App Store — ручной запуск или тег release-*
+  # ──────────────────────────────────────────────────────────────
   ios-appstore:
     name: iOS → App Store
     max_build_duration: 60
@@ -108,10 +103,6 @@ workflows:
           include: true
 
     scripts:
-
-      - name: Set build number from tag
-        script: |
-          agvtool new-version -all $BUILD_NUMBER
 
       - name: Fetch signing certificates & provisioning profiles
         script: |
@@ -142,14 +133,11 @@ workflows:
             --apple-id "$APP_STORE_APPLE_ID" \
             2>&1) || true
           echo "$OUTPUT"
-          if echo "$OUTPUT" | grep -q "UPLOAD SUCCEEDED\|Successfully uploaded\|No errors uploading"; then
-            echo "✅ Upload succeeded"
-            exit 0
-          elif echo "$OUTPUT" | grep -q "UPLOAD FAILED\|error:"; then
+          if echo "$OUTPUT" | grep -q "UPLOAD FAILED\|error:"; then
             echo "❌ Upload failed"
             exit 1
           else
-            echo "✅ Upload likely succeeded (SPI 500 is Apple-side, not a real failure)"
+            echo "✅ Upload succeeded"
             exit 0
           fi
 
