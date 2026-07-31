@@ -332,11 +332,20 @@ private struct LaneWebView: UIViewRepresentable {
             )
         }
 
-        #if DEBUG
+        // Not wrapped in `#if DEBUG`: the class declares conformance to
+        // `WKScriptMessageHandler` unconditionally, so the protocol's
+        // required method must always be compiled too — only the actual
+        // *registration* of this handler (`addUserScript`/`add(... name:
+        // "laneDebug")` above) is DEBUG-only. A Release archive build (as
+        // Codemagic always uses for `xcode-project build-ipa`) doesn't
+        // define `DEBUG`, so wrapping the method itself here silently
+        // broke protocol conformance in exactly that configuration —
+        // never caught by a local Debug-only build.
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            #if DEBUG
             NSLog("[lane.keyboard] %@", "\(message.body)")
+            #endif
         }
-        #endif
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             redirectRetries = 0
