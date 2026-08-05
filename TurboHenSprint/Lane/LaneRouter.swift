@@ -38,18 +38,34 @@ actor LaneRouter {
         return result
     }
 
-    /// Best-effort background reconciliation POST — never touches the
-    /// current screen. Keeps the backend's push-targeting record current
-    /// once a token arrives after boot already committed to a route.
+    /// Late token arrival — mirrors Cinderforge's `_onTokenReady`. Re-POSTs
+    /// once with whatever attribution snapshot is available AND persists any
+    /// freshly granted URL for the next launch. The previous version threw
+    /// the reply away, which meant that if a route's initial POST went out
+    /// without a push token, the operator's newest URL couldn't reach the
+    /// keychain until the very next cold launch's own POST — an unnecessary
+    /// extra round trip that the reference implementation avoids.
     func handleTokenRefresh() {
         Task {
+            var attribution: [String: Any] = [:]
+            for (key, value) in TrackAttribution.shared.reopenData where attribution[key] == nil {
+                attribution[key] = value
+            }
             let device = LaneExchange.DeviceFields(
                 afId: TrackAttribution.shared.afId,
                 pushToken: LaneSignals.shared.fcmToken,
                 firebaseProjectId: LaneSettings.firebaseProjectId,
                 idfa: LaneATT.idfaIfGranted
             )
-            _ = await LaneExchange.send(attribution: [:], device: device)
+            let result = await LaneExchange.send(attribution: attribution, device: device)
+            if case .reachedServer(let reply) = result, reply.granted,
+               let url = reply.destination, LaneAllowlist.isAllowed(url) {
+                LaneStore.saveDestination(url, expires: reply.expires)
+                LaneStore.route = .web
+                #if DEBUG
+                NSLog("[lane.router] handleTokenRefresh: persisted fresh url for next launch: %@", url)
+                #endif
+            }
         }
     }
 
@@ -117,44 +133,68 @@ actor LaneRouter {
     }
 
     private func resolveReturningWeb(onProgress: @escaping @Sendable (Double) -> Void) async -> LaneDestination {
-        // A returning web user with no interface at all can't be shown
-        // anything else — the gray lane never silently falls back to the
-        // game, matching `_returningPortal` in the template exactly.
-        guard LaneReach.isOnline else { onProgress(1); return .offline }
-        let staleUrl = LaneStore.savedDestinationIgnoringExpiry()
-        // Intentionally NOT short-circuiting on `validSavedDestination()`
-        // here: an unexpired cached URL used to be returned immediately
-        // without ever hitting the config endpoint, which meant that a URL
-        // change in the config wasn't picked up until the cache expired
-        // (up to `savedUrlExpiryDays` days later). A returning non-organic
-        // user must re-dispatch on every launch so a new destination from
-        // the backend takes effect on the very next cold start. The
-        // cached URL is still used as a fallback below when the dispatch
-        // itself fails (network flap, backend error), so we never regress
-        // an online returning user to the offline screen just because the
-        // config call didn't come back.
-        onProgress(0.2)
-        guard await LaneReach.canReachNetwork() else {
+        // Mirrors Cinderforge's `_returningPortal` exactly:
+        //
+        //   final saved = readSavedDestination();
+        //   if (offline)     return saved != null ? Portal(saved) : Offline;
+        //   if (!canReach()) return saved != null ? Portal(saved) : Offline;
+        //   final reply = runPipeline();
+        //   if (reply.granted) { commit(reply); return Portal(reply.url); }
+        //   if (saved != null) return Portal(saved);
+        //   return Offline;
+        //
+        // The saved URL is a FALLBACK only — never a short-circuit. When the
+        // device is online we ALWAYS re-run the config POST so a URL the
+        // operator changed on the backend takes effect on the very next
+        // launch (this is the "старая ссылка запускается" bug in sibling
+        // apps: they short-circuit on a non-expired cached URL and only
+        // ever re-dispatch after `savedUrlExpiryDays` elapse — do NOT
+        // re-add that short-circuit here).
+        let saved = LaneStore.savedDestinationIgnoringExpiry()
+        #if DEBUG
+        NSLog("[lane.router] resolveReturningWeb: saved=%@ isOnline=%@",
+              saved ?? "nil", LaneReach.isOnline ? "yes" : "no")
+        #endif
+
+        if !LaneReach.isOnline {
             onProgress(1)
-            if let staleUrl { return .web(url: staleUrl) }
+            if let saved { return .web(url: saved) }
             return .offline
         }
+        onProgress(0.2)
+        if !(await LaneReach.canReachNetwork()) {
+            onProgress(1)
+            if let saved { return .web(url: saved) }
+            return .offline
+        }
+
         let result = await dispatchWithAttribution(
             pushToken: await LaneSignals.shared.awaitPushToken(extendedWait: false),
             onProgress: onProgress
         )
+        #if DEBUG
+        switch result {
+        case .reachedServer(let reply):
+            NSLog("[lane.router] resolveReturningWeb: reply granted=%@ url=%@",
+                  reply.granted ? "yes" : "no", reply.destination ?? "nil")
+        case .networkFailure:
+            NSLog("[lane.router] resolveReturningWeb: config POST network failure")
+        }
+        #endif
 
         if case .reachedServer(let reply) = result, reply.granted,
            let url = reply.destination, LaneAllowlist.isAllowed(url) {
             LaneStore.saveDestination(url, expires: reply.expires)
+            #if DEBUG
+            NSLog("[lane.router] resolveReturningWeb: using FRESH url from config: %@", url)
+            #endif
             return .web(url: url)
         }
-        // No fresh grant — fall back to whatever URL was cached before,
-        // even past its normal expiry, sooner than showing the offline
-        // screen while the device is actually online. Only a genuine lack
-        // of ANY cached URL falls through to offline.
-        if let staleUrl {
-            return .web(url: staleUrl)
+        if let saved {
+            #if DEBUG
+            NSLog("[lane.router] resolveReturningWeb: using STALE cached url: %@", saved)
+            #endif
+            return .web(url: saved)
         }
         return .offline
     }
