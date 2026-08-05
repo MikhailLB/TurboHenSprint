@@ -39,20 +39,10 @@ enum LaneSettings {
         !configEndpoint.isEmpty && !appsFlyerDevKey.isEmpty && !firebaseProjectId.isEmpty
     }
 
-    // MARK: Domain allowlist — every URL destined for LaneBrowserView is
-    // checked against this before load (config reply, saved URL, push URL).
-    static let allowedHostSuffixes: [String] = [
-        "turbohensprint.com",
-        "team-s.club",
-        // Push payloads carry a separate tracking-redirect domain (confirmed
-        // from a real device log: `didReceive tap` extracted
-        // "https://afsub.com/push" correctly, then `LaneAllowlist` silently
-        // rejected it because only the two hosts above were listed — this
-        // was the entire push-link bug, not a code path that never ran).
-        // It redirects to the destination above; it does not need its own
-        // separate destination logic, only to be allowed through.
-        "afsub.com",
-    ]
+    // Domain allowlist removed on purpose — see `LaneAllowlist` for the
+    // rationale. Any HTTP(S) URL from the config reply or a push payload is
+    // now accepted so the operator can rotate destinations without shipping
+    // a client update.
     static let savedUrlExpiryDays = 7
 
     // MARK: Timings — rotated off template defaults, see gray_part_mixing_review §6a
