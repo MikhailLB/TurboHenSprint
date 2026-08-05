@@ -122,12 +122,23 @@ actor LaneRouter {
         // game, matching `_returningPortal` in the template exactly.
         guard LaneReach.isOnline else { onProgress(1); return .offline }
         let staleUrl = LaneStore.savedDestinationIgnoringExpiry()
-        if let freshUrl = LaneStore.validSavedDestination() {
-            onProgress(1)
-            return .web(url: freshUrl)
-        }
+        // Intentionally NOT short-circuiting on `validSavedDestination()`
+        // here: an unexpired cached URL used to be returned immediately
+        // without ever hitting the config endpoint, which meant that a URL
+        // change in the config wasn't picked up until the cache expired
+        // (up to `savedUrlExpiryDays` days later). A returning non-organic
+        // user must re-dispatch on every launch so a new destination from
+        // the backend takes effect on the very next cold start. The
+        // cached URL is still used as a fallback below when the dispatch
+        // itself fails (network flap, backend error), so we never regress
+        // an online returning user to the offline screen just because the
+        // config call didn't come back.
         onProgress(0.2)
-        guard await LaneReach.canReachNetwork() else { onProgress(1); return .offline }
+        guard await LaneReach.canReachNetwork() else {
+            onProgress(1)
+            if let staleUrl { return .web(url: staleUrl) }
+            return .offline
+        }
         let result = await dispatchWithAttribution(
             pushToken: await LaneSignals.shared.awaitPushToken(extendedWait: false),
             onProgress: onProgress

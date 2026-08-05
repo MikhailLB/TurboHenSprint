@@ -69,6 +69,17 @@ struct LoadingView: View {
         .ignoresSafeArea()
         .onAppear {
             withAnimation(.easeOut(duration: 0.4)) { appeared = true }
+            // App Tracking Transparency is asked here, on the loading
+            // screen, so it fires once on every fresh app launch BEFORE
+            // routing commits to either lane. Wrapped in an unstructured
+            // `Task` (not `.task`) so it survives this view being torn
+            // down the instant `progress` hits 1 — the system prompt is
+            // presented on the window, not on this view, and must not be
+            // cut short by our transition into `LaneHostView`. Internally
+            // `requestAfterFirstFrame` is idempotent (guarded by a static
+            // `requested` flag), so re-entering the loading screen after a
+            // Retry never produces a second prompt.
+            Task { _ = await LaneATT.requestAfterFirstFrame() }
         }
         // Fires exactly once, exactly when the router reports the
         // destination is ready — never on a timer, so it can't fire before

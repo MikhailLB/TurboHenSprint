@@ -32,12 +32,26 @@ struct RootView: View {
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: model.newlyUnlocked)
         .onAppear {
-            steps.start { model.updateDeviceSteps($0) }
             resolveRoute()
             LaneSignals.shared.onPushDestination = handlePushTap
             #if DEBUG
             Self.applyDebugOrientationOverride()
             #endif
+        }
+        // CoreMotion's `CMPedometer` triggers the system "Motion & Fitness"
+        // permission prompt the first time `queryPedometerData` /
+        // `startUpdates` is called. That prompt belongs to the white
+        // (native game) lane only — the gray (web) lane never uses steps
+        // and must not surface a fitness prompt during its own launch.
+        // Gate the pedometer boot on `destination == .game` so a user
+        // routed to `.web` or `.offline` never causes it to fire.
+        // `StepTracker.start` is idempotent (guarded by `started`), so a
+        // subsequent route change back to `.game` (e.g. after a Retry)
+        // won't double-start updates.
+        .onChange(of: destination) { _, newValue in
+            if case .game = newValue {
+                steps.start { model.updateDeviceSteps($0) }
+            }
         }
     }
 

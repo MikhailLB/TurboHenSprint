@@ -85,6 +85,14 @@ struct LaneBrowserView: View {
         // any earlier offline "resume point" no longer applies and must not
         // keep masking it.
         .onChange(of: url) { _, _ in resumeURL = nil }
+        // Hide the top status bar (clock, battery, signal) for the gray
+        // web lane only. The modifier is scoped to this view, so a user
+        // routed to `.game` (white lane) or `.offline` keeps the normal
+        // status bar. Info.plist doesn't set
+        // `UIViewControllerBasedStatusBarAppearance` explicitly, which
+        // means it defaults to YES on iOS — SwiftUI's hosting VC honours
+        // `prefersStatusBarHidden` set through this modifier.
+        .statusBarHidden(true)
     }
 
     private func goOffline() {
