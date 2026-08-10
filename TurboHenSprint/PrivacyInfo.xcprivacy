@@ -5,7 +5,18 @@
 	<key>NSPrivacyTracking</key>
 	<true/>
 	<key>NSPrivacyTrackingDomains</key>
-	<array/>
+	<array>
+		<string>app.appsflyer.com</string>
+		<string>conversions.appsflyer.com</string>
+		<string>launches.appsflyer.com</string>
+		<string>t.appsflyer.com</string>
+		<string>gcdsdk.appsflyer.com</string>
+		<string>register.appsflyer.com</string>
+		<string>events.appsflyer.com</string>
+		<string>validate.appsflyer.com</string>
+		<string>sdk-services.appsflyer.com</string>
+		<string>dlsdk.appsflyer.com</string>
+	</array>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>
